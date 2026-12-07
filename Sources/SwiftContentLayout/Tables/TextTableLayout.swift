@@ -11,11 +11,13 @@ import SwiftUI
 /// rules, group labels) between rows across the full width. Each row is as tall as its tallest
 /// cell; cells sit at the top of their row, at their alignment (`TableCellAlignment`).
 ///
-/// Column widths: a sparse column, one whose cells all fit on one line within an even share
-/// of the width, gets exactly that natural width, never wrapping. The rest of the width goes to
-/// the other columns in proportion to how much text each holds, none narrower than its
-/// minimum (`TableColumnMinimum`) and none wider than it needs on one line. Any width left over
-/// goes to the last column, so the table fills its row.
+/// Column widths: a table whose cells all fit on one line takes only the width it needs, every
+/// column as wide as the widest if that fits, otherwise each at its own width; its container
+/// places it (a frame with an infinite maximum width centers it). A table that doesn't fit fills
+/// the width: a sparse column, one whose cells all fit on one line within an even share of the
+/// width, gets exactly that natural width, never wrapping, and the rest of the width goes to the
+/// other columns in proportion to how much text each holds, none narrower than its minimum
+/// (`TableColumnMinimum`) and none wider than it needs on one line.
 ///
 /// The table is never narrower than its columns' minimums together, and that's its ideal width
 /// (its width when none is proposed), so in `ViewThatFits`, which chooses by ideal size, it gives
@@ -38,8 +40,8 @@ public struct TextTableLayout: Layout {
     public func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) -> CGSize {
         let measures = columnMeasures(subviews, cache: &cache)
         let minimum = measures.minimum.reduce(0, +)
-        let width = max(proposal.width ?? minimum, minimum)
-        let widths = columnWidths(for: width, cache: &cache)
+        let widths = columnWidths(for: max(proposal.width ?? minimum, minimum), cache: &cache)
+        let width = widths.reduce(0, +)
         var height: CGFloat = 0
         for item in items(subviews) {
             switch item {

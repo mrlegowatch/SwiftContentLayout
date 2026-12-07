@@ -6,7 +6,7 @@ SwiftUI layouts for content set among text, such as rules tables in a game or ta
 
 `TextTableLayout`, a SwiftUI `Layout` for small tables:
 
-- **Column widths by content:** a column whose cells all fit on one line within an even share of the width gets exactly its natural width; the other columns share the rest by how much text each holds, none narrower than its minimum or wider than it needs. What's left over goes to the last column.
+- **Column widths by content:** a table whose cells all fit on one line takes only the width it needs, every column as wide as the widest if that fits, otherwise each at its own width, and its container places it (a frame with an infinite maximum width centers it). A table that doesn't fit fills the width: a column whose cells all fit on one line within an even share of the width gets exactly its natural width, and the other columns share the rest by how much text each holds, none narrower than its minimum or wider than it needs.
 - **Rows** are as tall as their tallest cell, with cells at the top, aligned leading, centered or trailing in their column.
 - **Spanning views** (rules between rows, labels for groups of rows) take the table's full width.
 - **Narrow widths:** the table is never narrower than its columns' minimums together, and that's its ideal width, so in `ViewThatFits` (which chooses by ideal size) it gives way to an alternative, such as one entry per row, when they don't fit.

@@ -9,18 +9,23 @@ import CoreGraphics
 
 extension TextTableLayout {
 
-    /// Shares `width` among the columns: sparse columns at their natural width, the rest by
-    /// amount of text, none below its minimum or above its natural width; what's left over goes
-    /// to the last column.
+    /// The columns' widths in `width`. A table that fits on one line takes only the width it
+    /// needs: every column as wide as the widest, if that fits, otherwise each at its natural
+    /// width. A table that doesn't fills `width`: sparse columns at their natural width, the rest
+    /// by amount of text, none below its minimum or above its natural width.
     public static func allocate(width: CGFloat, natural: [CGFloat], minimum: [CGFloat], text: [CGFloat]) -> [CGFloat] {
         let count = natural.count
         guard count > 0 else { return [] }
+        let widest = natural.max() ?? 0
+        if widest * CGFloat(count) <= width {
+            return Array(repeating: widest, count: count)
+        }
+        if natural.reduce(0, +) <= width {
+            return natural
+        }
         var widths = Array(repeating: CGFloat(0), count: count)
         var fixed = sparseColumns(width: width, natural: natural, widths: &widths)
         shareDenseColumns(width: width, natural: natural, minimum: minimum, text: text, widths: &widths, fixed: &fixed)
-        // Width left over when every column fits goes to the last, so the table fills the row.
-        let used = widths.reduce(0, +)
-        if used < width { widths[count - 1] += width - used }
         return widths
     }
 

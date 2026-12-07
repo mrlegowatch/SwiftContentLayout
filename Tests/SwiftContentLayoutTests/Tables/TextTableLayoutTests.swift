@@ -9,7 +9,8 @@ import CoreGraphics
 import Testing
 @testable import SwiftContentLayout
 
-/// Column widths for a table: sparse columns at their natural width, the rest by text.
+/// Column widths for a table: only the width it needs when its cells fit on one line, otherwise
+/// sparse columns at their natural width and the rest by text.
 struct TextTableLayoutTests {
 
     @Test func sparseColumnsKeepTheirNaturalWidthAndDenseOnesShareTheRest() {
@@ -26,19 +27,36 @@ struct TextTableLayoutTests {
         #expect(widths == [100, 200])
     }
 
-    @Test func aColumnNeverGetsMoreThanItsNaturalWidthUntilTheLast() {
+    @Test func columnsThatFitAtTheWidestWidthAreAllThatWide() {
+        // Two columns of short words, as a table of opposites: the table is twice the widest.
         let widths = TextTableLayout.allocate(width: 400, natural: [120, 130], minimum: [60, 60],
                                               text: [500, 500])
-        #expect(widths.reduce(0, +) == 400)
-        #expect(widths[0] == 120)
+        #expect(widths == [130, 130])
+    }
+
+    @Test func columnsThatFitOnlyAtTheirOwnWidthsKeepThem() {
+        // A short column beside a long one: three times the widest is too wide, together they fit.
+        let widths = TextTableLayout.allocate(width: 300, natural: [40, 200, 50], minimum: [40, 80, 50],
+                                              text: [40, 200, 50])
+        #expect(widths == [40, 200, 50])
+    }
+
+    @Test func columnsThatDontFitFillTheWidth() {
+        let widths = TextTableLayout.allocate(width: 300, natural: [60, 400, 90], minimum: [50, 90, 60],
+                                              text: [200, 1600, 300])
+        #expect(widths.reduce(0, +) == 300)
     }
 
     @Test func noColumnsGetNoWidths() {
         #expect(TextTableLayout.allocate(width: 300, natural: [], minimum: [], text: []).isEmpty)
     }
 
-    @Test func aSingleColumnTakesTheWholeWidth() {
-        #expect(TextTableLayout.allocate(width: 300, natural: [80], minimum: [40], text: [80]) == [300])
+    @Test func aSingleColumnTakesOnlyItsWidth() {
+        #expect(TextTableLayout.allocate(width: 300, natural: [80], minimum: [40], text: [80]) == [80])
+    }
+
+    @Test func aSingleColumnTooWideWraps() {
+        #expect(TextTableLayout.allocate(width: 300, natural: [500], minimum: [90], text: [500]) == [300])
     }
 }
 
