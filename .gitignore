@@ -1,8 +1,8 @@
 .DS_Store
 xcuserdata
 DerivedData
-.swiftpm/xcode/package.xcworkspace/
-.swiftpm/xcode/xcuserdata/
+# Xcode's package workspace and schemes, made whenever it opens the package
+.swiftpm/
 
 # Build artifacts
 .build/
